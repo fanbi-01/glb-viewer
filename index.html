@@ -142,10 +142,11 @@
     }
 
     const modelName = getModelName();
-    viewer.src = `./${encodeURIComponent(modelName)}.glb`;
+    const modelPath = `./${encodeURIComponent(modelName)}.glb`;
+    viewer.setAttribute("src", modelPath);
     document.title = `${modelName} - 3Dモデルビューア`;
 
-    console.log("読み込むモデル:", viewer.src);
+    console.log("読み込むモデル:", modelPath);
 
     viewer.addEventListener("load", () => {
       console.log("GLBの読み込みが完了しました。");
