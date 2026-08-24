@@ -75,7 +75,6 @@
 <body>
   <model-viewer
     id="viewer"
-    src="./herumekuto.glb"
     alt="3Dモデル"
     camera-controls
     auto-rotate
@@ -97,13 +96,64 @@
   <script>
     const viewer = document.getElementById("viewer");
 
+    // URLから表示するモデル名を取得する。
+    // 対応例:
+    //   ?model=herumekuto
+    //   ?herumekuto
+    //   #herumekuto
+    function getModelName() {
+      const params = new URLSearchParams(window.location.search);
+
+      // 1. ?model=モデル名
+      let modelName = params.get("model");
+
+      // 2. ?モデル名
+      if (!modelName) {
+        const query = window.location.search.slice(1);
+        if (query && !query.includes("=")) {
+          modelName = decodeURIComponent(query);
+        }
+      }
+
+      // 3. #モデル名
+      if (!modelName && window.location.hash.length > 1) {
+        modelName = decodeURIComponent(window.location.hash.slice(1));
+      }
+
+      // URLに指定がない場合の初期モデル
+      if (!modelName) {
+        return "herumekuto";
+      }
+
+      // 「herumekuto.glb」と指定されても使えるようにする
+      modelName = modelName.replace(/\.glb$/i, "");
+
+      // 別フォルダへの移動などを防ぐ
+      if (
+        modelName.includes("/") ||
+        modelName.includes("\\") ||
+        modelName.includes("..")
+      ) {
+        console.warn("使用できないモデル名です:", modelName);
+        return "herumekuto";
+      }
+
+      return modelName;
+    }
+
+    const modelName = getModelName();
+    viewer.src = `./${encodeURIComponent(modelName)}.glb`;
+    document.title = `${modelName} - 3Dモデルビューア`;
+
+    console.log("読み込むモデル:", viewer.src);
+
     viewer.addEventListener("load", () => {
       console.log("GLBの読み込みが完了しました。");
     });
 
     viewer.addEventListener("error", (event) => {
       console.error(
-        "GLBの読み込みに失敗しました。",
+        `GLBの読み込みに失敗しました: ${modelName}.glb`,
         event
       );
     });
